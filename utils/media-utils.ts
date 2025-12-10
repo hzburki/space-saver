@@ -23,3 +23,18 @@ export const getMonthYearName = (month: number, year: number) => {
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   return `${monthNames[month]} ${year}`;
 };
+
+/**
+ * @description Add punctuation to numbers and converts any number more than 1000 to a readable format e.g. 1000 -> 1K, 1000000 -> 1M
+ * @param number - The number to format
+ * @returns A formatted number with punctuation e.g. 1000 -> 1K, 1000000 -> 1M
+ */
+export const formatNumber = (number: number) => {
+  if (number >= 1000000) {
+    return (number / 1000000).toFixed(1) + "M";
+  }
+  if (number >= 1000) {
+    return (number / 1000).toFixed(1) + "K";
+  }
+  return number.toString();
+};

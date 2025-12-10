@@ -1,5 +1,9 @@
 import { colors } from "@/config/colors";
-import { getMonthYearName, monthColors } from "@/utils/media-utils";
+import {
+  formatNumber,
+  getMonthYearName,
+  monthColors,
+} from "@/utils/media-utils";
 import { Check } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -31,7 +35,7 @@ export default function MonthCard({
 
         {variant === "pending" ? (
           <View style={[styles.countCircle, { borderColor: color }]}>
-            <Text style={styles.countText}>{mediaCount.toLocaleString()}</Text>
+            <Text style={styles.countText}>{formatNumber(mediaCount)}</Text>
           </View>
         ) : (
           <View style={[styles.completedCircle, { backgroundColor: color }]}>

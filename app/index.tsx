@@ -14,7 +14,7 @@ interface MonthData {
 }
 
 // Hardcoded month data
-const HARDCODED_MONTHS: MonthData[] = [
+const PEDNING_MONTHS: MonthData[] = [
   {
     year: 2022,
     month: 0,
@@ -25,7 +25,7 @@ const HARDCODED_MONTHS: MonthData[] = [
     year: 2022,
     month: 1,
     mediaCount: 850,
-    variant: "completed",
+    variant: "pending",
   },
   {
     year: 2022,
@@ -42,14 +42,14 @@ const HARDCODED_MONTHS: MonthData[] = [
   {
     year: 2022,
     month: 4,
-    variant: "completed",
+    variant: "pending",
     mediaCount: 286,
   },
   {
     year: 2022,
     month: 5,
     mediaCount: 236,
-    variant: "completed",
+    variant: "pending",
   },
   {
     year: 2022,
@@ -61,7 +61,7 @@ const HARDCODED_MONTHS: MonthData[] = [
     year: 2022,
     month: 7,
     mediaCount: 44,
-    variant: "completed",
+    variant: "pending",
   },
   {
     year: 2022,
@@ -73,7 +73,7 @@ const HARDCODED_MONTHS: MonthData[] = [
     year: 2022,
     month: 9,
     mediaCount: 366,
-    variant: "completed",
+    variant: "pending",
   },
   {
     year: 2022,
@@ -85,6 +85,27 @@ const HARDCODED_MONTHS: MonthData[] = [
     year: 2022,
     month: 11,
     mediaCount: 890,
+    variant: "pending",
+  },
+];
+
+const COMPLETED_MONTHS: MonthData[] = [
+  {
+    year: 2022,
+    month: 1,
+    mediaCount: 850,
+    variant: "completed",
+  },
+  {
+    year: 2022,
+    month: 2,
+    mediaCount: 1500,
+    variant: "completed",
+  },
+  {
+    year: 2022,
+    month: 3,
+    mediaCount: 8115,
     variant: "completed",
   },
 ];
@@ -119,7 +140,23 @@ export default function Index() {
       >
         <View style={styles.yearGroup}>
           <Text style={styles.yearText}>2022</Text>
-          {HARDCODED_MONTHS.map((data) => (
+          {PEDNING_MONTHS.map((data) => (
+            <MonthCard
+              key={`${data.year}-${data.month}`}
+              month={data.month}
+              year={data.year}
+              mediaCount={data.mediaCount}
+              variant={data.variant}
+              onPress={() => handleMonthCardPress(data)}
+            />
+          ))}
+        </View>
+
+        <Divider />
+
+        <View style={styles.yearGroup}>
+          <Text style={styles.yearText}>Completed</Text>
+          {COMPLETED_MONTHS.map((data) => (
             <MonthCard
               key={`${data.year}-${data.month}`}
               month={data.month}
