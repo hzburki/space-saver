@@ -1,285 +1,165 @@
-import { ResizeMode, Video } from "expo-av";
-import { Image } from "expo-image";
-import * as MediaLibrary from "expo-media-library";
-import { useEffect, useState } from "react";
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import Divider from "@/components/divider";
+import MonthCard from "@/components/month-card";
+import SortFilter, { SortOption } from "@/components/sort-filter";
+import TotalStats from "@/components/total-stats";
+import { colors } from "@/config/colors";
+import { useState } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+
+interface MonthData {
+  year: number;
+  month: number;
+  mediaCount: number;
+  variant: "pending" | "completed";
+}
+
+// Hardcoded month data
+const HARDCODED_MONTHS: MonthData[] = [
+  {
+    year: 2022,
+    month: 0,
+    mediaCount: 1200,
+    variant: "pending",
+  },
+  {
+    year: 2022,
+    month: 1,
+    mediaCount: 850,
+    variant: "completed",
+  },
+  {
+    year: 2022,
+    month: 2,
+    mediaCount: 1500,
+    variant: "pending",
+  },
+  {
+    year: 2022,
+    month: 3,
+    mediaCount: 8115,
+    variant: "pending",
+  },
+  {
+    year: 2022,
+    month: 4,
+    variant: "completed",
+    mediaCount: 286,
+  },
+  {
+    year: 2022,
+    month: 5,
+    mediaCount: 236,
+    variant: "completed",
+  },
+  {
+    year: 2022,
+    month: 6,
+    mediaCount: 250,
+    variant: "pending",
+  },
+  {
+    year: 2022,
+    month: 7,
+    mediaCount: 44,
+    variant: "completed",
+  },
+  {
+    year: 2022,
+    month: 8,
+    mediaCount: 63,
+    variant: "pending",
+  },
+  {
+    year: 2022,
+    month: 9,
+    mediaCount: 366,
+    variant: "completed",
+  },
+  {
+    year: 2022,
+    month: 10,
+    mediaCount: 520,
+    variant: "pending",
+  },
+  {
+    year: 2022,
+    month: 11,
+    mediaCount: 890,
+    variant: "completed",
+  },
+];
 
 export default function Index() {
-  const [permissionResponse, requestPermission] = MediaLibrary.usePermissions();
-  const [assets, setAssets] = useState<MediaLibrary.Asset[]>([]);
-  const [selectedAssets, setSelectedAssets] = useState<Set<string>>(new Set());
+  const [selectedSort, setSelectedSort] = useState<SortOption>("month");
 
-  useEffect(() => {
-    const askPermission = async () => {
-      if (permissionResponse?.status === "denied") {
-        Alert.alert("Permission to access photos was denied");
-      } else if (permissionResponse?.status !== "granted") {
-        await requestPermission();
-      }
-    };
-
-    askPermission();
-  }, [permissionResponse?.status, requestPermission]);
-
-  const getDataFromMediaLibrary = async () => {
-    const assetsResult = await MediaLibrary.getAssetsAsync({
-      first: 100,
-      sortBy: [MediaLibrary.SortBy.modificationTime],
-    });
-
-    console.log(JSON.stringify(assetsResult.assets, null, 2));
-    setAssets(assetsResult.assets);
-  };
-
-  const toggleAssetSelection = (assetId: string) => {
-    setSelectedAssets((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(assetId)) {
-        newSet.delete(assetId);
-      } else {
-        newSet.add(assetId);
-      }
-      return newSet;
-    });
-  };
-
-  const deleteSelectedAssets = async () => {
-    if (selectedAssets.size === 0) {
-      Alert.alert("No Selection", "Please select assets to delete");
-      return;
-    }
-
-    const selectedAssetsList = assets.filter((asset) =>
-      selectedAssets.has(asset.id)
-    );
-
-    Alert.alert(
-      "Delete Multiple Assets",
-      `Are you sure you want to delete ${selectedAssets.size} asset(s)?`,
-      [
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              const deleted = await MediaLibrary.deleteAssetsAsync(
-                selectedAssetsList
-              );
-              if (deleted) {
-                // Remove deleted assets from the local state
-                setAssets((prevAssets) =>
-                  prevAssets.filter((a) => !selectedAssets.has(a.id))
-                );
-                // Clear selection
-                setSelectedAssets(new Set());
-                Alert.alert(
-                  "Success",
-                  `${selectedAssets.size} asset(s) deleted successfully`
-                );
-              } else {
-                Alert.alert("Error", "Failed to delete assets");
-              }
-            } catch (error) {
-              Alert.alert("Error", `Failed to delete assets: ${error}`);
-            }
-          },
-        },
-      ]
-    );
+  const handleMonthCardPress = (data: MonthData) => {
+    // TODO: Navigate to month detail screen or show month details
+    console.log("Pressed month:", data.month, data.year, data.mediaCount);
   };
 
   return (
-    <View style={styles.container}>
+    <View style={styles.pageContainer}>
+      <View style={styles.totalStatsContainer}>
+        <TotalStats />
+      </View>
+
+      <View style={styles.sortingFiltersContainer}>
+        <SortFilter
+          selectedSort={selectedSort}
+          onSortChange={setSelectedSort}
+        />
+      </View>
+
+      <Divider />
+
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
         style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
       >
-        <Text>Space Saver App</Text>
-        <Text>Permission: {permissionResponse?.status}</Text>
-
-        <Pressable
-          style={{
-            marginTop: 10,
-            backgroundColor: "lightblue",
-            padding: 10,
-            borderRadius: 5,
-          }}
-          onPress={getDataFromMediaLibrary}
-        >
-          <Text>Get Data from Media Library</Text>
-        </Pressable>
-
-        {assets?.map((asset) => {
-          const isSelected = selectedAssets.has(asset.id);
-          return (
-            <View
-              key={asset.id}
-              style={[
-                styles.assetContainer,
-                isSelected && styles.selectedAssetContainer,
-              ]}
-            >
-              <View style={styles.assetHeader}>
-                <Pressable
-                  style={styles.checkbox}
-                  onPress={() => toggleAssetSelection(asset.id)}
-                >
-                  <View
-                    style={[
-                      styles.checkboxInner,
-                      isSelected && styles.checkboxSelected,
-                    ]}
-                  >
-                    {isSelected && <Text style={styles.checkmark}>✓</Text>}
-                  </View>
-                </Pressable>
-                <View style={styles.assetInfo}>
-                  <Text style={styles.filename}>
-                    Filename: {asset.filename}
-                  </Text>
-                  <Text>Type: {asset.mediaType}</Text>
-                  <Text>
-                    Creation Time:{" "}
-                    {new Date(asset.modificationTime).toLocaleString()}
-                  </Text>
-                </View>
-              </View>
-
-              {asset.uri && (
-                <View style={styles.mediaContainer}>
-                  {asset.mediaType === "photo" ? (
-                    <Image
-                      source={{ uri: asset.uri }}
-                      style={styles.image}
-                      contentFit="contain"
-                    />
-                  ) : asset.mediaType === "video" ||
-                    asset.mediaType === "pairedVideo" ? (
-                    <Video
-                      source={{ uri: asset.uri }}
-                      style={styles.video}
-                      useNativeControls
-                      resizeMode={ResizeMode.CONTAIN}
-                      shouldPlay={false}
-                    />
-                  ) : null}
-                </View>
-              )}
-            </View>
-          );
-        })}
+        <View style={styles.yearGroup}>
+          <Text style={styles.yearText}>2022</Text>
+          {HARDCODED_MONTHS.map((data) => (
+            <MonthCard
+              key={`${data.year}-${data.month}`}
+              month={data.month}
+              year={data.year}
+              mediaCount={data.mediaCount}
+              variant={data.variant}
+              onPress={() => handleMonthCardPress(data)}
+            />
+          ))}
+        </View>
       </ScrollView>
-
-      {selectedAssets.size > 0 && (
-        <Pressable
-          style={styles.deleteSelectedButton}
-          onPress={deleteSelectedAssets}
-        >
-          <Text style={styles.deleteButtonText}>
-            Delete Selected ({selectedAssets.size})
-          </Text>
-        </Pressable>
-      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  pageContainer: {
+    backgroundColor: colors.white,
+    padding: 16,
     flex: 1,
+  },
+  totalStatsContainer: {
+    marginBottom: 24,
+  },
+  sortingFiltersContainer: {
+    alignItems: "flex-end",
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
-    padding: 10,
-    paddingBottom: 80, // Add padding at bottom to account for fixed button
+    paddingBottom: 16,
   },
-  assetContainer: {
-    marginTop: 10,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: "lightgray",
-    borderRadius: 5,
+  yearGroup: {
+    marginBottom: 24,
   },
-  selectedAssetContainer: {
-    borderColor: "blue",
-    borderWidth: 2,
-    backgroundColor: "#e6f2ff",
-  },
-  assetHeader: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-  },
-  checkbox: {
-    marginRight: 10,
-    marginTop: 5,
-  },
-  checkboxInner: {
-    width: 24,
-    height: 24,
-    borderWidth: 2,
-    borderColor: "gray",
-    borderRadius: 4,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  checkboxSelected: {
-    backgroundColor: "blue",
-    borderColor: "blue",
-  },
-  checkmark: {
-    color: "white",
+  yearText: {
     fontSize: 16,
-    fontWeight: "bold",
-  },
-  assetInfo: {
-    flex: 1,
-  },
-  filename: {
-    fontWeight: "bold",
-    marginBottom: 5,
-  },
-  mediaContainer: {
-    marginTop: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  image: {
-    width: "100%",
-    height: 300,
-    borderRadius: 5,
-  },
-  video: {
-    width: "100%",
-    height: 300,
-    borderRadius: 5,
-  },
-  deleteSelectedButton: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: "red",
-    padding: 15,
-    borderRadius: 0,
-    alignItems: "center",
-    borderTopWidth: 1,
-    borderTopColor: "#cc0000",
-  },
-  deleteButtonText: {
-    color: "white",
-    fontWeight: "bold",
+    fontWeight: "600",
+    color: colors.graphite,
+    marginBottom: 12,
   },
 });
