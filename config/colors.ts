@@ -8,4 +8,13 @@ export const colors = {
   graphite: "#303036",
   black: "#000000",
   silver: "#B2B2B2",
+  blackOpacity70: "rgba(0, 0, 0, 0.7)",
+};
+
+export const shadows = {
+  shadowColor: colors.black,
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.25,
+  shadowRadius: 3.84,
+  elevation: 5,
 };

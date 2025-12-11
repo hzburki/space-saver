@@ -8,7 +8,16 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.white }}>
         <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false }} />
+        <Stack>
+          <Stack.Screen name="index" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="month"
+            options={{
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: colors.white },
+            }}
+          />
+        </Stack>
       </SafeAreaView>
     </SafeAreaProvider>
   );

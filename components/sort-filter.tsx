@@ -1,4 +1,4 @@
-import { colors } from "@/config/colors";
+import { colors, shadows } from "@/config/colors";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 export type SortOption = "month" | "count";
@@ -69,11 +69,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.superWhite,
     borderRadius: 6,
     padding: 2,
-    shadowColor: colors.black,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
+    ...shadows,
   },
   option: {
     paddingHorizontal: 10,

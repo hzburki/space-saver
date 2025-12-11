@@ -1,4 +1,4 @@
-import { colors } from "@/config/colors";
+import { colors, shadows } from "@/config/colors";
 import { Settings } from "lucide-react-native";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -33,11 +33,7 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: colors.superWhite,
     borderRadius: 8,
-    shadowColor: colors.black,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
+    ...shadows,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",

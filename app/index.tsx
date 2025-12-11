@@ -3,6 +3,7 @@ import MonthCard from "@/components/month-card";
 import SortFilter, { SortOption } from "@/components/sort-filter";
 import TotalStats from "@/components/total-stats";
 import { colors } from "@/config/colors";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
@@ -111,11 +112,11 @@ const COMPLETED_MONTHS: MonthData[] = [
 ];
 
 export default function Index() {
+  const router = useRouter();
   const [selectedSort, setSelectedSort] = useState<SortOption>("month");
 
   const handleMonthCardPress = (data: MonthData) => {
-    // TODO: Navigate to month detail screen or show month details
-    console.log("Pressed month:", data.month, data.year, data.mediaCount);
+    router.push("/month");
   };
 
   return (
