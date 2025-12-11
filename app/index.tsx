@@ -139,7 +139,7 @@ export default function Index() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.yearGroup}>
+        <View style={styles.monthListingContainer}>
           <Text style={styles.yearText}>2022</Text>
           {PEDNING_MONTHS.map((data) => (
             <MonthCard
@@ -153,9 +153,7 @@ export default function Index() {
           ))}
         </View>
 
-        <Divider />
-
-        <View style={styles.yearGroup}>
+        <View style={styles.monthListingContainer}>
           <Text style={styles.yearText}>Completed</Text>
           {COMPLETED_MONTHS.map((data) => (
             <MonthCard
@@ -191,8 +189,8 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 16,
   },
-  yearGroup: {
-    marginBottom: 24,
+  monthListingContainer: {
+    marginBottom: 16,
   },
   yearText: {
     fontSize: 16,

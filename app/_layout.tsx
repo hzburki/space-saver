@@ -17,6 +17,13 @@ export default function RootLayout() {
               headerStyle: { backgroundColor: colors.white },
             }}
           />
+          <Stack.Screen
+            name="progress"
+            options={{
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: colors.white },
+            }}
+          />
         </Stack>
       </SafeAreaView>
     </SafeAreaProvider>
