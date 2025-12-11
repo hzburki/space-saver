@@ -55,7 +55,7 @@ export default function SwipeableMedia({
   const handleSwipeLeft = () => {
     // Handle swipe left / delete action
     console.log("Swipe left - Delete");
-    // Reset animation
+    // Reset animation abruptly
     translateX.value = 0;
     opacity.value = 1;
     scale.value = 1;
@@ -65,7 +65,7 @@ export default function SwipeableMedia({
   const handleSwipeRight = () => {
     // Handle swipe right / keep action
     console.log("Swipe right - Keep");
-    // Reset animation
+    // Reset animation abruptly
     translateX.value = 0;
     opacity.value = 1;
     scale.value = 1;
@@ -141,22 +141,32 @@ export default function SwipeableMedia({
 
   const backgroundStyle = useAnimatedStyle(() => {
     const absTranslation = Math.abs(translateX.value);
-    // Reset immediately when close to center (within 10px)
-    if (absTranslation < 10) {
-      return {
-        backgroundColor: colors.lightGray,
-      };
+
+    // Smooth fade threshold - gradually return to lightGray as it approaches center
+    const fadeStart = 30; // Start fading at 30px from center
+
+    // Calculate fade factor (1 when far, 0 when at center)
+    // Use smooth easing: when absTranslation is 30, factor is 1; when 0, factor is 0
+    const fadeFactor =
+      absTranslation > fadeStart ? 1 : absTranslation / fadeStart;
+
+    const progress = Math.min(absTranslation / SWIPE_THRESHOLD, 1);
+    const colorIntensity = Math.min(progress * 0.3 * fadeFactor, 0.3);
+
+    // Return lightGray when color intensity is very low
+    if (colorIntensity < 0.02 || absTranslation < 2) {
+      return { backgroundColor: colors.lightGray };
     }
-    const progress = absTranslation / SWIPE_THRESHOLD;
+
     if (translateX.value > 0) {
       // Swiping right - green background
       return {
-        backgroundColor: `rgba(76, 185, 99, ${Math.min(progress * 0.3, 0.3)})`,
+        backgroundColor: `rgba(76, 185, 99, ${colorIntensity})`,
       };
     } else {
       // Swiping left - red background
       return {
-        backgroundColor: `rgba(255, 89, 100, ${Math.min(progress * 0.3, 0.3)})`,
+        backgroundColor: `rgba(255, 89, 100, ${colorIntensity})`,
       };
     }
   });
