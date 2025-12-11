@@ -2,17 +2,23 @@ import ProgressBar from "@/components/progress-bar";
 import SwipeableMedia from "@/components/swipeable-media";
 import { colors, shadows } from "@/config/colors";
 import { useNavigation, useRouter } from "expo-router";
-import { Trash2 } from "lucide-react-native";
-import { useLayoutEffect } from "react";
+import { HelpCircle, Trash2 } from "lucide-react-native";
+import { useLayoutEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 export default function Month() {
   const navigation = useNavigation();
   const router = useRouter();
+  const [showHelpModal, setShowHelpModal] = useState(false);
 
   useLayoutEffect(() => {
     navigation.setOptions({
       title: "Jan 2023",
+      headerRight: () => (
+        <Pressable onPress={() => setShowHelpModal(true)}>
+          <HelpCircle size={24} color={colors.graphite} />
+        </Pressable>
+      ),
     });
   }, [navigation]);
 
