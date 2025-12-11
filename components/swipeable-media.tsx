@@ -1,7 +1,13 @@
 import { colors, shadows } from "@/config/colors";
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
-import { ArrowLeft, ArrowRight, Play } from "lucide-react-native";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Play,
+  Trash2,
+} from "lucide-react-native";
 import { useState } from "react";
 import {
   Dimensions,
@@ -11,6 +17,14 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import Animated, {
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 
 const { height } = Dimensions.get("window");
 
@@ -27,6 +41,12 @@ export default function SwipeableMedia({
     player.muted = false;
   });
 
+  // Animation values
+  const translateX = useSharedValue(0);
+  const opacity = useSharedValue(1);
+  const scale = useSharedValue(1);
+  const rotation = useSharedValue(0);
+
   const handlePlayPress = () => {
     setShowControls(true);
     player.play();
@@ -35,47 +55,175 @@ export default function SwipeableMedia({
   const handleSwipeLeft = () => {
     // Handle swipe left / delete action
     console.log("Swipe left - Delete");
+    // Reset animation
+    translateX.value = 0;
+    opacity.value = 1;
+    scale.value = 1;
+    rotation.value = 0;
   };
 
   const handleSwipeRight = () => {
     // Handle swipe right / keep action
     console.log("Swipe right - Keep");
+    // Reset animation
+    translateX.value = 0;
+    opacity.value = 1;
+    scale.value = 1;
+    rotation.value = 0;
   };
+
+  const SWIPE_THRESHOLD = 120;
+
+  const panGesture = Gesture.Pan()
+    .onUpdate((event) => {
+      translateX.value = event.translationX;
+      // Add rotation based on swipe distance
+      rotation.value = event.translationX * 0.1;
+      // Scale down slightly during swipe, but ensure it doesn't go below 0.95
+      const absTranslation = Math.abs(event.translationX);
+      scale.value = Math.max(0.95, 1 - absTranslation / 1000);
+      // Fade out as user swipes further, but keep it responsive near center
+      opacity.value = Math.max(0.3, 1 - absTranslation / 400);
+    })
+    .onEnd((event) => {
+      if (event.translationX > SWIPE_THRESHOLD) {
+        // Swipe right - Keep
+        translateX.value = withSpring(500, {
+          damping: 15,
+          stiffness: 150,
+        });
+        opacity.value = withTiming(0, { duration: 200 });
+        rotation.value = withSpring(30, {
+          damping: 15,
+          stiffness: 150,
+        });
+        runOnJS(handleSwipeRight)();
+      } else if (event.translationX < -SWIPE_THRESHOLD) {
+        // Swipe left - Delete
+        translateX.value = withSpring(-500, {
+          damping: 15,
+          stiffness: 150,
+        });
+        opacity.value = withTiming(0, { duration: 200 });
+        rotation.value = withSpring(-30, {
+          damping: 15,
+          stiffness: 150,
+        });
+        runOnJS(handleSwipeLeft)();
+      } else {
+        // Return to center - faster animation
+        translateX.value = withSpring(0, {
+          damping: 20,
+          stiffness: 300,
+        });
+        opacity.value = withTiming(1, { duration: 150 });
+        scale.value = withSpring(1, {
+          damping: 20,
+          stiffness: 300,
+        });
+        rotation.value = withSpring(0, {
+          damping: 20,
+          stiffness: 300,
+        });
+      }
+    });
+
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      transform: [
+        { translateX: translateX.value },
+        { rotate: `${rotation.value}deg` },
+        { scale: scale.value },
+      ],
+      opacity: opacity.value,
+    };
+  });
+
+  const backgroundStyle = useAnimatedStyle(() => {
+    const absTranslation = Math.abs(translateX.value);
+    // Reset immediately when close to center (within 10px)
+    if (absTranslation < 10) {
+      return {
+        backgroundColor: colors.graphite,
+      };
+    }
+    const progress = absTranslation / SWIPE_THRESHOLD;
+    if (translateX.value > 0) {
+      // Swiping right - green background
+      return {
+        backgroundColor: `rgba(76, 185, 99, ${Math.min(progress * 0.3, 0.3)})`,
+      };
+    } else {
+      // Swiping left - red background
+      return {
+        backgroundColor: `rgba(255, 89, 100, ${Math.min(progress * 0.3, 0.3)})`,
+      };
+    }
+  });
+
+  const overlayIconStyle = useAnimatedStyle(() => {
+    const absTranslation = Math.abs(translateX.value);
+    // Hide icons immediately when close to center
+    if (absTranslation < 10) {
+      return {
+        opacity: 0,
+        transform: [{ scale: 0 }],
+      };
+    }
+    const progress = absTranslation / SWIPE_THRESHOLD;
+    return {
+      opacity: Math.min(progress, 1),
+      transform: [{ scale: Math.min(progress, 1) }],
+    };
+  });
 
   return (
     <View style={styles.wrapper}>
-      <View
-        style={[
-          styles.componentContainer,
-          { height: height * 0.65, width: "100%" },
-        ]}
-      >
-        {type === "image" ? (
-          <Image
-            source={{ uri: url }}
-            style={styles.media}
-            contentFit="contain"
-          />
-        ) : (
-          <View style={styles.videoContainer}>
-            <VideoView
-              player={player}
-              style={styles.media}
-              contentFit="contain"
-              nativeControls={showControls}
-            />
-            {!showControls && (
-              <TouchableOpacity
-                style={styles.playButton}
-                onPress={handlePlayPress}
-                activeOpacity={0.8}
-              >
-                <Play size={48} color={colors.white} fill={colors.white} />
-              </TouchableOpacity>
+      <GestureDetector gesture={panGesture}>
+        <Animated.View
+          style={[
+            styles.componentContainer,
+            { height: height * 0.65, width: "100%" },
+            backgroundStyle,
+          ]}
+        >
+          <Animated.View style={[styles.mediaContainer, animatedStyle]}>
+            {type === "image" ? (
+              <Image
+                source={{ uri: url }}
+                style={styles.media}
+                contentFit="contain"
+              />
+            ) : (
+              <View style={styles.videoContainer}>
+                <VideoView
+                  player={player}
+                  style={styles.media}
+                  contentFit="contain"
+                  nativeControls={showControls}
+                />
+                {!showControls && (
+                  <TouchableOpacity
+                    style={styles.playButton}
+                    onPress={handlePlayPress}
+                    activeOpacity={0.8}
+                  >
+                    <Play size={48} color={colors.white} fill={colors.white} />
+                  </TouchableOpacity>
+                )}
+              </View>
             )}
-          </View>
-        )}
-      </View>
+          </Animated.View>
+
+          {/* Overlay icons during swipe */}
+          <Animated.View style={[styles.overlayIconLeft, overlayIconStyle]}>
+            <Trash2 size={60} color={colors.red} />
+          </Animated.View>
+          <Animated.View style={[styles.overlayIconRight, overlayIconStyle]}>
+            <Check size={60} color={colors.green} />
+          </Animated.View>
+        </Animated.View>
+      </GestureDetector>
 
       {/* Swipe indicators beneath media */}
       <View style={styles.swipeIndicatorsContainer}>
@@ -117,11 +265,28 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   componentContainer: {
-    backgroundColor: colors.graphite,
     borderRadius: 8,
     ...shadows,
     overflow: "hidden",
     position: "relative",
+  },
+  mediaContainer: {
+    width: "100%",
+    height: "100%",
+  },
+  overlayIconLeft: {
+    position: "absolute",
+    left: 20,
+    top: "50%",
+    marginTop: -30,
+    zIndex: 5,
+  },
+  overlayIconRight: {
+    position: "absolute",
+    right: 20,
+    top: "50%",
+    marginTop: -30,
+    zIndex: 5,
   },
   swipeIndicatorsContainer: {
     flexDirection: "row",
