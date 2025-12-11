@@ -1,7 +1,8 @@
+import Button from "@/components/button";
 import Modal from "@/components/modal";
 import ProgressBar from "@/components/progress-bar";
 import SwipeableMedia from "@/components/swipeable-media";
-import { colors, shadows } from "@/config/colors";
+import { colors } from "@/config/colors";
 import { useNavigation, useRouter } from "expo-router";
 import { HelpCircle, Trash2 } from "lucide-react-native";
 import { useLayoutEffect, useState } from "react";
@@ -70,10 +71,13 @@ export default function Month() {
         />
       </View>
 
-      <Pressable style={styles.progressButton} onPress={handleViewProgress}>
-        <Trash2 size={20} color={colors.white} />
-        <Text style={styles.progressButtonText}>View Progress</Text>
-      </Pressable>
+      <Button
+        text="View Progress"
+        icon={Trash2}
+        onPress={handleViewProgress}
+        backgroundColor={colors.red}
+        style={styles.progressButton}
+      />
 
       <HowToUseTheAppModal />
     </View>
@@ -94,21 +98,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   progressButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    backgroundColor: colors.red,
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-    ...shadows,
     marginTop: 16,
-  },
-  progressButtonText: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: colors.white,
   },
   modalList: {
     gap: 12,
