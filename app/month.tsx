@@ -40,6 +40,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   progressBarContainer: {
-    marginBottom: 24,
+    marginBottom: 16,
   },
 });

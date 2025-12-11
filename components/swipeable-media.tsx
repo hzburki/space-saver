@@ -1,8 +1,8 @@
 import { colors, shadows } from "@/config/colors";
-import { AVPlaybackStatus, ResizeMode, Video } from "expo-av";
 import { Image } from "expo-image";
+import { useVideoPlayer, VideoView } from "expo-video";
 import { Play } from "lucide-react-native";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Dimensions, StyleSheet, TouchableOpacity, View } from "react-native";
 
 const { height } = Dimensions.get("window");
@@ -14,19 +14,15 @@ export default function SwipeableMedia({
   type: "image" | "video";
   url: string;
 }) {
-  const videoRef = useRef<Video>(null);
-  const [showPlayIcon, setShowPlayIcon] = useState(true);
+  const [showControls, setShowControls] = useState(false);
+  const player = useVideoPlayer(url, (player) => {
+    player.loop = false;
+    player.muted = false;
+  });
 
-  const handlePlaybackStatusUpdate = (status: AVPlaybackStatus) => {
-    if (status.isLoaded) {
-      setShowPlayIcon(!status.isPlaying);
-    }
-  };
-
-  const handlePlayPress = async () => {
-    if (videoRef.current) {
-      await videoRef.current.playAsync();
-    }
+  const handlePlayPress = () => {
+    setShowControls(true);
+    player.play();
   };
 
   return (
@@ -44,16 +40,13 @@ export default function SwipeableMedia({
         />
       ) : (
         <View style={styles.videoContainer}>
-          <Video
-            ref={videoRef}
-            source={{ uri: url }}
+          <VideoView
+            player={player}
             style={styles.media}
-            resizeMode={ResizeMode.CONTAIN}
-            shouldPlay={false}
-            useNativeControls
-            onPlaybackStatusUpdate={handlePlaybackStatusUpdate}
+            contentFit="contain"
+            nativeControls={showControls}
           />
-          {showPlayIcon && (
+          {!showControls && (
             <TouchableOpacity
               style={styles.playButton}
               onPress={handlePlayPress}
