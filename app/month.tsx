@@ -1,12 +1,14 @@
 import ProgressBar from "@/components/progress-bar";
 import SwipeableMedia from "@/components/swipeable-media";
-import { colors } from "@/config/colors";
-import { useNavigation } from "expo-router";
+import { colors, shadows } from "@/config/colors";
+import { useNavigation, useRouter } from "expo-router";
+import { Trash2 } from "lucide-react-native";
 import { useLayoutEffect } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 export default function Month() {
   const navigation = useNavigation();
+  const router = useRouter();
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -14,20 +16,44 @@ export default function Month() {
     });
   }, [navigation]);
 
+  const handleViewProgress = () => {
+    router.push("/progress");
+  };
+
   return (
     <View style={styles.pageContainer}>
-      <View style={styles.progressBarContainer}>
-        <ProgressBar completedCount={23} totalCount={100} />
+      <View style={styles.contentContainer}>
+        <View style={styles.progressBarContainer}>
+          <ProgressBar completedCount={23} totalCount={100} />
+        </View>
+
+        <SwipeableMedia
+          // type="image"
+          // url="https://prod-lua-public-x9p2q6w4.s3-accelerate.amazonaws.com/campaign/submission/1764767879351_1300440370.jpeg"
+          // url="https://thumbs.dreamstime.com/b/idyllic-summer-landscape-clear-mountain-lake-alps-45054687.jpg"
+          type="video"
+          // url="https://prod-lua-public-x9p2q6w4.s3-accelerate.amazonaws.com/campaign/submission/1763468680975_5122477660.mp4"
+          url="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+        />
+
+        <Text
+          style={{
+            paddingTop: 8,
+            width: "100%",
+            fontWeight: "500",
+            textAlign: "center",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          Hello World
+        </Text>
       </View>
 
-      <SwipeableMedia
-        // type="image"
-        // url="https://prod-lua-public-x9p2q6w4.s3-accelerate.amazonaws.com/campaign/submission/1764767879351_1300440370.jpeg"
-        // url="https://thumbs.dreamstime.com/b/idyllic-summer-landscape-clear-mountain-lake-alps-45054687.jpg"
-        type="video"
-        // url="https://prod-lua-public-x9p2q6w4.s3-accelerate.amazonaws.com/campaign/submission/1763468680975_5122477660.mp4"
-        url="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
-      />
+      <Pressable style={styles.progressButton} onPress={handleViewProgress}>
+        <Trash2 size={20} color={colors.white} />
+        <Text style={styles.progressButtonText}>View Progress</Text>
+      </Pressable>
     </View>
   );
 }
@@ -39,7 +65,27 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     flex: 1,
   },
+  contentContainer: {
+    flex: 1,
+  },
   progressBarContainer: {
     marginBottom: 16,
+  },
+  progressButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: colors.red,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    ...shadows,
+    marginTop: 16,
+  },
+  progressButtonText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: colors.white,
   },
 });
