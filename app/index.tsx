@@ -116,7 +116,7 @@ export default function Index() {
   const [selectedSort, setSelectedSort] = useState<SortOption>("month");
 
   const handleMonthCardPress = (data: MonthData) => {
-    router.push("/month");
+    router.push("/swipe");
   };
 
   return (

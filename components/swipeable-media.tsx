@@ -144,7 +144,7 @@ export default function SwipeableMedia({
     // Reset immediately when close to center (within 10px)
     if (absTranslation < 10) {
       return {
-        backgroundColor: colors.graphite,
+        backgroundColor: colors.lightGray,
       };
     }
     const progress = absTranslation / SWIPE_THRESHOLD;
@@ -177,6 +177,28 @@ export default function SwipeableMedia({
     };
   });
 
+  const shadowStyle = useAnimatedStyle(() => {
+    const absTranslation = Math.abs(translateX.value);
+    // Remove shadows when swiping (any movement)
+    if (absTranslation > 0) {
+      return {
+        shadowColor: "transparent",
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0,
+        shadowRadius: 0,
+        elevation: 0,
+      };
+    }
+    // Keep shadows when at rest
+    return {
+      shadowColor: shadows.shadowColor,
+      shadowOffset: shadows.shadowOffset,
+      shadowOpacity: shadows.shadowOpacity,
+      shadowRadius: shadows.shadowRadius,
+      elevation: shadows.elevation,
+    };
+  });
+
   return (
     <View style={styles.wrapper}>
       <GestureDetector gesture={panGesture}>
@@ -185,6 +207,7 @@ export default function SwipeableMedia({
             styles.componentContainer,
             { height: height * 0.65, width: "100%" },
             backgroundStyle,
+            shadowStyle,
           ]}
         >
           <Animated.View style={[styles.mediaContainer, animatedStyle]}>
@@ -266,7 +289,6 @@ const styles = StyleSheet.create({
   },
   componentContainer: {
     borderRadius: 8,
-    ...shadows,
     overflow: "hidden",
     position: "relative",
   },

@@ -9,6 +9,7 @@ export const colors = {
   graphite: "#303036",
   black: "#000000",
   silver: "#B2B2B2",
+  lightGray: "lightgray",
   blackOpacity70: "rgba(0, 0, 0, 0.7)",
 };
 

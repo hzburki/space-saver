@@ -13,7 +13,7 @@ export default function RootLayout() {
           <Stack>
             <Stack.Screen name="index" options={{ headerShown: false }} />
             <Stack.Screen
-              name="month"
+              name="swipe"
               options={{
                 headerShadowVisible: false,
                 headerStyle: { backgroundColor: colors.white },
