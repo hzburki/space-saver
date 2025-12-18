@@ -3,9 +3,18 @@ import MonthCard from "@/components/month-card";
 import SortFilter, { SortOption } from "@/components/sort-filter";
 import TotalStats from "@/components/total-stats";
 import { colors } from "@/config/colors";
+import * as MediaLibrary from "expo-media-library";
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { AlertTriangle } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import {
+  Linking,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 interface MonthData {
   year: number;
@@ -114,13 +123,41 @@ const COMPLETED_MONTHS: MonthData[] = [
 export default function Index() {
   const router = useRouter();
   const [selectedSort, setSelectedSort] = useState<SortOption>("month");
+  const [hasLimitedAccess, setHasLimitedAccess] = useState(false);
+
+  useEffect(() => {
+    checkAccessPrivileges();
+  }, []);
+
+  const checkAccessPrivileges = async () => {
+    const { accessPrivileges } = await MediaLibrary.getPermissionsAsync();
+    setHasLimitedAccess(accessPrivileges === "limited");
+  };
 
   const handleMonthCardPress = (data: MonthData) => {
     router.push("/swipe");
   };
 
+  const openSettings = () => {
+    Linking.openSettings();
+  };
+
   return (
     <View style={styles.pageContainer}>
+      {hasLimitedAccess && (
+        <TouchableOpacity
+          style={styles.limitedAccessBanner}
+          onPress={openSettings}
+          activeOpacity={0.8}
+        >
+          <AlertTriangle size={18} color={colors.yellow} />
+          <Text style={styles.limitedAccessText}>
+            Limited access enabled. Tap to grant full access for the app to work
+            properly.
+          </Text>
+        </TouchableOpacity>
+      )}
+
       <View style={styles.totalStatsContainer}>
         <TotalStats />
       </View>
@@ -197,5 +234,22 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: colors.graphite,
     marginBottom: 12,
+  },
+  limitedAccessBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFF8E1",
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 16,
+    gap: 10,
+    borderWidth: 1,
+    borderColor: colors.yellow,
+  },
+  limitedAccessText: {
+    flex: 1,
+    fontSize: 13,
+    color: colors.graphite,
+    lineHeight: 18,
   },
 });

@@ -11,6 +11,7 @@ export default function RootLayout() {
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.white }}>
           <StatusBar style="dark" />
           <Stack>
+            <Stack.Screen name="index" options={{ headerShown: false }} />
             <Stack.Screen name="home" options={{ headerShown: false }} />
             <Stack.Screen
               name="swipe"
