@@ -1,12 +1,18 @@
+import { db } from "@/config/database";
 import * as MediaLibrary from "expo-media-library";
 
 export const getAllMedia= async () => {
-  console.log("here 1");
+  // Query to get the last created record in the media table
+  const latestRecord = await db.getFirstAsync<{ created_at: number } | null>(`
+    SELECT id, created_at FROM media ORDER BY created_at DESC LIMIT 1  
+  `);
+
+  console.log("latestRecord", JSON.stringify(latestRecord, null, 2));
+
   let endCursor = undefined;
-  let hasNextPage = true;
+  let hasNextPage = false;
   
   while (hasNextPage) {
-    console.log("here 2");
     if (!hasNextPage) {
       return { finished: true }
     }
@@ -17,12 +23,10 @@ export const getAllMedia= async () => {
         sortBy: [['creationTime', true]],
         after: endCursor,
       });
-      console.log("media", media);
-      console.log("here loop");
+      console.log("media", JSON.stringify(media, null, 2));
       console.log("================================================");
   
       const assets = media.assets;
-      
       
       const mediaObjects = assets.map((asset) => ({
         uri: asset.uri,
