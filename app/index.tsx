@@ -1,4 +1,5 @@
 import { colors } from "@/config/colors";
+import { getAllMedia } from "@/services/media-library";
 import * as MediaLibrary from "expo-media-library";
 import { useRouter } from "expo-router";
 import {
@@ -38,11 +39,14 @@ export default function Index() {
       if (accessPrivileges === "limited") {
         setPermissionStatus("limited");
       } else {
+        console.log("getting media");
         setPermissionStatus("granted");
         // Navigate to home after a brief moment
         // setTimeout(() => {
         //   router.replace("/home");
         // }, 500);
+
+        getAllMedia();
       }
     } else if (status === "denied") {
       setPermissionStatus("denied");
